@@ -1,0 +1,131 @@
+name: healthsync
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:-healthsync_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-healthsync_app_pass_cambiar}
+    volumes:
+      - db-datos:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -u root --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.31.1
+    ports:
+      - "8025:8025"
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mock-api:
+    build: ./mock-api
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  seed:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "app.seed"]
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_USER: ${MYSQL_USER:-healthsync_app}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-healthsync_app_pass_cambiar}
+      UPLOAD_DIR: /var/lib/healthsync/uploads
+    volumes:
+      - uploads-datos:/var/lib/healthsync/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_USER: ${MYSQL_USER:-healthsync_app}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-healthsync_app_pass_cambiar}
+      SMTP_HOST: mailpit
+      UPLOAD_DIR: /var/lib/healthsync/uploads
+    volumes:
+      - uploads-datos:/var/lib/healthsync/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+      mock-api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/salud', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  worker-validador:
+    build: ./worker
+    environment:
+      BACKEND_URL: http://backend:8000
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      WORKER_MODE: validador
+      WORKER_INTERVAL_SECONDS: ${WORKER_VALIDATOR_INTERVAL_SECONDS:-60}
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  worker-monitor:
+    build: ./worker
+    environment:
+      BACKEND_URL: http://backend:8000
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      WORKER_MODE: monitor
+      WORKER_INTERVAL_SECONDS: ${WORKER_MONITOR_INTERVAL_SECONDS:-1}
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  db-datos:
+  uploads-datos:
