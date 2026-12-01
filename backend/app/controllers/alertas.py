@@ -3,9 +3,9 @@ from decimal import Decimal
 
 from flask import Blueprint, abort, jsonify, request
 
-from .db import confirmar, consultar, ejecutar, ejecutar_con_conteo
-from .seguridad import rol_requerido, usuario_actual
-from .utilidades import ESQUEMAS_WEARABLE, OPERADORES_ALERTA, a_numero, iso, parsear_decimal
+from ..models.db import confirmar, consultar, ejecutar, ejecutar_con_conteo
+from ..services.seguridad import rol_requerido, usuario_actual
+from ..utils.utilidades import ESQUEMAS_WEARABLE, OPERADORES_ALERTA, a_numero, iso, parsear_decimal
 
 bp = Blueprint("alertas", __name__, url_prefix="/api/alertas")
 

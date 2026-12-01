@@ -2,7 +2,7 @@
 
 ## Datos del grupo
 
-- **Integrantes:** Sebastián Andrés González, Jorge Eduardo Díaz, Brayan Santiago Chaparro
+- **Integrantes:** Sebastián Andrés González, Jorge Eduardo Díaz, Brayan Santiago Chaparro, Jorge Ivan Figueroa
 - **Caso:** `healthsync`
 - **Versión entregada:** Fase 1
 - **Fecha:** 2026-11-28

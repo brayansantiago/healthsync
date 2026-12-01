@@ -8,10 +8,10 @@ from decimal import Decimal
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request
 
-from . import correo
-from .archivos import ruta_tarjeta_segura
-from .db import confirmar, consultar, ejecutar, ejecutar_con_conteo, revertir
-from .utilidades import acreditar_referido_si_aplica
+from ..services import correo
+from ..services.archivos import ruta_tarjeta_segura
+from ..models.db import confirmar, consultar, ejecutar, ejecutar_con_conteo, revertir
+from ..services.referidos import acreditar_referido_si_aplica
 
 bp = Blueprint("interno", __name__, url_prefix="/api/internal")
 

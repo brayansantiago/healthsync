@@ -3,10 +3,10 @@ from decimal import Decimal
 
 from flask import Blueprint, abort, current_app, jsonify, request, send_file
 
-from .archivos import ruta_tarjeta_segura
-from .db import confirmar, consultar, ejecutar
-from .seguridad import login_requerido, usuario_actual
-from .utilidades import (
+from ..services.archivos import ruta_tarjeta_segura
+from ..models.db import confirmar, consultar, ejecutar
+from ..services.seguridad import login_requerido, usuario_actual
+from ..utils.utilidades import (
     ESQUEMAS_WEARABLE,
     a_numero,
     parsear_decimal,

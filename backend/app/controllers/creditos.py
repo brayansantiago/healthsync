@@ -3,10 +3,10 @@ from decimal import Decimal
 
 from flask import Blueprint, abort, jsonify, request
 
-from . import correo
-from .db import confirmar, consultar, ejecutar, revertir
-from .seguridad import rol_requerido, usuario_actual
-from .utilidades import a_numero, iso, parsear_decimal
+from ..services import correo
+from ..models.db import confirmar, consultar, ejecutar, revertir
+from ..services.seguridad import rol_requerido, usuario_actual
+from ..utils.utilidades import a_numero, iso, parsear_decimal
 
 bp = Blueprint("creditos", __name__, url_prefix="/api/creditos")
 

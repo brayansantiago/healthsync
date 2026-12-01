@@ -3,9 +3,9 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, current_app, jsonify, request
 
-from .db import confirmar, consultar, ejecutar, revertir
-from .seguridad import login_requerido, usuario_actual
-from .utilidades import iso
+from ..models.db import confirmar, consultar, ejecutar, revertir
+from ..services.seguridad import login_requerido, usuario_actual
+from ..utils.utilidades import iso
 
 bp = Blueprint("referidos", __name__, url_prefix="/api/referidos")
 

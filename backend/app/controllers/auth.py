@@ -4,10 +4,10 @@ from decimal import Decimal
 
 from flask import Blueprint, abort, current_app, jsonify, request, session
 
-from . import correo
-from .archivos import guardar_tarjeta_upload
-from .db import confirmar, consultar, ejecutar, revertir
-from .seguridad import (
+from ..services import correo
+from ..services.archivos import guardar_tarjeta_upload
+from ..models.db import confirmar, consultar, ejecutar, revertir
+from ..services.seguridad import (
     asegurar_csrf_token,
     hash_password,
     ip_cliente,
@@ -17,8 +17,8 @@ from .seguridad import (
     verificar_password,
     verificar_rate_limit,
 )
-from .utilidades import (
-    acreditar_referido_si_aplica,
+from ..services.referidos import acreditar_referido_si_aplica
+from ..utils.utilidades import (
     generar_codigo_referido,
     parsear_decimal,
     parsear_fecha_nacimiento,

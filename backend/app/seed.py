@@ -8,10 +8,10 @@ from pathlib import Path
 
 import mysql.connector
 
-from .archivos import generar_png_ejemplo, guardar_tarjeta_bytes
+from .services.archivos import generar_png_ejemplo, guardar_tarjeta_bytes
 from .config import cargar_caso, parametros_db
-from .seguridad import hash_password
-from .utilidades import generar_codigo_referido
+from .services.seguridad import hash_password
+from .utils.utilidades import generar_codigo_referido
 
 
 def conectar(intentos: int = 30):

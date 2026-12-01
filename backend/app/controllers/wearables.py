@@ -4,10 +4,10 @@ from decimal import Decimal
 
 from flask import Blueprint, abort, jsonify, request
 
-from . import api_externa
-from .db import confirmar, consultar, ejecutar, ejecutar_con_conteo, revertir
-from .seguridad import rol_requerido, usuario_actual
-from .utilidades import ESQUEMAS_WEARABLE, a_numero, iso, parsear_fecha_hora
+from ..services import api_externa
+from ..models.db import confirmar, consultar, ejecutar, ejecutar_con_conteo, revertir
+from ..services.seguridad import rol_requerido, usuario_actual
+from ..utils.utilidades import ESQUEMAS_WEARABLE, a_numero, iso, parsear_fecha_hora
 
 bp = Blueprint("wearables", __name__, url_prefix="/api/wearables")
 

@@ -10,7 +10,7 @@ from functools import wraps
 from flask import abort, g, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .db import consultar
+from ..models.db import consultar
 
 _BLOQUEO_RL = threading.Lock()
 _VENTANAS_RL: dict[str, deque[float]] = defaultdict(deque)

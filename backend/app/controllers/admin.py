@@ -1,11 +1,12 @@
 """Panel de administración: gestión de solicitudes de activación de profesionales."""
 from flask import Blueprint, abort, jsonify, request
 
-from . import correo
-from .archivos import ruta_tarjeta_segura
-from .db import confirmar, consultar, ejecutar, revertir
-from .seguridad import rol_requerido
-from .utilidades import acreditar_referido_si_aplica, serializar_cuenta
+from ..services import correo
+from ..services.archivos import ruta_tarjeta_segura
+from ..models.db import confirmar, consultar, ejecutar, revertir
+from ..services.seguridad import rol_requerido
+from ..services.referidos import acreditar_referido_si_aplica
+from ..utils.utilidades import serializar_cuenta
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 

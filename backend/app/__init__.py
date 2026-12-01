@@ -4,20 +4,10 @@ import logging
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 
-from . import (
-    db,
-    rutas_admin,
-    rutas_alertas,
-    rutas_auth,
-    rutas_consultas,
-    rutas_creditos,
-    rutas_generales,
-    rutas_internas,
-    rutas_referidos,
-    rutas_wearables,
-)
+from .controllers import admin, alertas, auth, consultas, creditos, generales, internas, referidos, wearables
 from .config import cargar_configuracion
-from .seguridad import validar_csrf_peticion
+from .models import db
+from .services.seguridad import validar_csrf_peticion
 
 
 def create_app() -> Flask:
@@ -27,15 +17,15 @@ def create_app() -> Flask:
     app.config.update(cargar_configuracion())
 
     for modulo in (
-        rutas_generales,
-        rutas_auth,
-        rutas_admin,
-        rutas_referidos,
-        rutas_wearables,
-        rutas_consultas,
-        rutas_alertas,
-        rutas_creditos,
-        rutas_internas,
+        generales,
+        auth,
+        admin,
+        referidos,
+        wearables,
+        consultas,
+        alertas,
+        creditos,
+        internas,
     ):
         app.register_blueprint(modulo.bp)
 
