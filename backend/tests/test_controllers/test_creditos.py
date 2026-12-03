@@ -36,6 +36,7 @@ class TestTransferirCreditos:
                     {"id": 1, "nombre": "Laura", "email": "laura@test", "estado": "activo", "saldo_creditos": Decimal("500.00")},
                     {"id": 2, "nombre": "Carlos", "email": "carlos@test", "estado": "activo", "saldo_creditos": Decimal("50.00")},
                 ],
+                {"retenido": Decimal("0.00")},
             ]
             respuesta = cliente.post("/api/creditos/transferir", json={
                 "email_destino": "carlos@test", "monto": "50.00", "concepto": "consulta",
@@ -81,6 +82,7 @@ class TestTransferirCreditos:
                     {"id": 1, "nombre": "Laura", "email": "laura@test", "estado": "activo", "saldo_creditos": Decimal("5.00")},
                     {"id": 2, "nombre": "Carlos", "email": "carlos@test", "estado": "activo", "saldo_creditos": Decimal("50.00")},
                 ],
+                {"retenido": Decimal("0.00")},
             ]
             respuesta = cliente.post("/api/creditos/transferir", json={
                 "email_destino": "carlos@test", "monto": "50",
@@ -102,3 +104,26 @@ class TestTransferirCreditos:
                 "email_destino": "carlos@test", "monto": "10",
             }, headers={"X-CSRF-Token": "t"})
             assert respuesta.status_code == 400
+
+
+class TestCreditosRetenidos:
+    """Lo cobrado por consultas agendadas no se puede transferir (garantiza el reembolso)."""
+
+    def test_no_puede_transferir_creditos_retenidos(self, cliente, auth_paciente):
+        with mock.patch("app.controllers.creditos.consultar") as consultar_falso, \
+             mock.patch("app.controllers.creditos.ejecutar") as ejecutar_falso, \
+             mock.patch("app.controllers.creditos.revertir"):
+            consultar_falso.side_effect = [
+                {"id": 2},
+                [
+                    {"id": 1, "nombre": "Ana", "email": "ana@test", "estado": "activo", "saldo_creditos": Decimal("160.00")},
+                    {"id": 2, "nombre": "Carlos", "email": "carlos@test", "estado": "activo", "saldo_creditos": Decimal("0.00")},
+                ],
+                {"retenido": Decimal("60.00")},
+            ]
+            respuesta = cliente.post("/api/creditos/transferir", json={
+                "email_destino": "carlos@test", "monto": "150",
+            }, headers={"X-CSRF-Token": "t"})
+            assert respuesta.status_code == 400
+            assert "100.00" in respuesta.get_json()["error"]
+            ejecutar_falso.assert_not_called()

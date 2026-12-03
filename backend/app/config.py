@@ -1,6 +1,7 @@
 """Carga de configuración de HealthSync desde variables de entorno con valores seguros por defecto."""
 import copy
 import os
+import secrets
 from datetime import timedelta
 from pathlib import Path
 
@@ -107,12 +108,20 @@ def _origenes_cors() -> set[str]:
     return {origen.strip() for origen in crudo.split(",") if origen.strip()}
 
 
+def _secret_key() -> str:
+    """Usa SECRET_KEY solo si es robusta; si viene vacía o con el valor de ejemplo, genera una aleatoria."""
+    clave = os.environ.get("SECRET_KEY", "").strip()
+    if len(clave) < 32 or clave.lower().startswith("cambiar"):
+        return secrets.token_hex(32)
+    return clave
+
+
 def cargar_configuracion() -> dict:
     caso = cargar_caso()
     url_externa = os.environ.get("EXTERNAL_API_BASE_URL", "").strip() or caso["api_externa"]["url_simulador"]
     upload_dir = Path(os.environ.get("UPLOAD_DIR", "/var/lib/healthsync/uploads")).resolve()
     return {
-        "SECRET_KEY": os.environ.get("SECRET_KEY", "cambiar-clave-secreta-local"),
+        "SECRET_KEY": _secret_key(),
         "SESSION_COOKIE_NAME": "hs_sesion",
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",

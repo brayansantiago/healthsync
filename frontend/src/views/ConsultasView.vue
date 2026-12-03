@@ -25,8 +25,17 @@ const metricasPaciente = ref(null);
 const errorMetricas = ref("");
 
 function fechaPorDefecto() {
+  // datetime-local trabaja en hora local: se ajusta el desfase para no mostrar la hora UTC.
   const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
+}
+
+function fechaLocal(fechaUtc) {
+  // El backend guarda y devuelve la hora en UTC sin zona; se muestra en la hora del navegador.
+  if (!fechaUtc) return "";
+  const d = new Date(String(fechaUtc).endsWith("Z") ? fechaUtc : `${fechaUtc}Z`);
+  return Number.isNaN(d.getTime()) ? fechaUtc : d.toLocaleString();
 }
 
 async function cargarDatos() {
@@ -58,7 +67,7 @@ async function agendar() {
       metodo: "POST",
       cuerpo: {
         profesional_id: Number(nueva.value.profesional_id),
-        fecha_hora: nueva.value.fecha_hora,
+        fecha_hora: new Date(nueva.value.fecha_hora).toISOString(),
         motivo: nueva.value.motivo,
         consentimiento_wearable: nueva.value.consentimiento_wearable,
       },
@@ -248,7 +257,7 @@ onMounted(() => {
           <tbody>
             <tr v-for="c in consultas" :key="c.id">
               <td>{{ c.id }}</td>
-              <td class="small">{{ c.fecha_hora }}</td>
+              <td class="small">{{ fechaLocal(c.fecha_hora) }}</td>
               <td>
                 <div class="fw-semibold">{{ esPaciente ? c.profesional_nombre : c.paciente_nombre }}</div>
                 <div class="small text-secondary" v-if="esPaciente">{{ c.profesional_especialidad }}</div>

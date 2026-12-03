@@ -108,3 +108,32 @@ class TestAtender:
 class TestCancelar:
     def test_sin_sesion_da_401(self, cliente):
         assert cliente.post("/api/consultas/1/cancelar", json={}).status_code == 401
+
+    def _consulta(self, horas):
+        ahora = datetime.now(timezone.utc).replace(tzinfo=None)
+        return {
+            "id": 9, "paciente_id": 1, "profesional_id": 2, "estado": "agendada",
+            "costo_creditos": Decimal("60.00"), "fecha_hora": ahora + timedelta(hours=horas),
+        }
+
+    def test_no_cancela_consulta_cuya_hora_ya_paso(self, cliente, auth_paciente):
+        with mock.patch("app.controllers.consultas.consultar", return_value=self._consulta(-2)), \
+             mock.patch("app.controllers.consultas.ejecutar") as ejecutar_falso, \
+             mock.patch("app.controllers.consultas.revertir"):
+            respuesta = cliente.post("/api/consultas/9/cancelar", json={}, headers={"X-CSRF-Token": "t"})
+            assert respuesta.status_code == 409
+            assert "ya pasó" in respuesta.get_json()["error"]
+            ejecutar_falso.assert_not_called()
+
+    def test_cancela_y_reembolsa_consulta_futura(self, cliente, auth_paciente):
+        cuentas = [
+            {"id": 1, "nombre": "Laura", "email": "laura@test", "saldo_creditos": Decimal("440.00")},
+            {"id": 2, "nombre": "Ana", "email": "ana@test", "saldo_creditos": Decimal("160.00")},
+        ]
+        with mock.patch("app.controllers.consultas.consultar", side_effect=[self._consulta(24), cuentas]), \
+             mock.patch("app.controllers.consultas.ejecutar") as ejecutar_falso, \
+             mock.patch("app.controllers.consultas.confirmar"), \
+             mock.patch("app.controllers.consultas.correo.enviar", return_value=True):
+            respuesta = cliente.post("/api/consultas/9/cancelar", json={}, headers={"X-CSRF-Token": "t"})
+            assert respuesta.status_code == 200
+            assert ejecutar_falso.call_count == 4
