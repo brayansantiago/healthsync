@@ -71,3 +71,20 @@ class TestCargarConfiguracion:
         monkeypatch.delenv("EXTERNAL_API_BASE_URL", raising=False)
         valores = config.cargar_configuracion()
         assert valores["EXTERNAL_API_BASE_URL"] == "http://mock-api:9000/openmhealth/v1"
+
+
+class TestSecretKey:
+    """La app nunca debe arrancar con una SECRET_KEY conocida (permitiría falsificar sesiones)."""
+
+    @pytest.mark.parametrize("valor", ["", "corta", "cambiar-por-clave-aleatoria-de-al-menos-32-caracteres-hex"])
+    def test_genera_clave_aleatoria_si_es_debil_o_de_ejemplo(self, monkeypatch, valor):
+        monkeypatch.setenv("SECRET_KEY", valor)
+        primera = config.cargar_configuracion()["SECRET_KEY"]
+        segunda = config.cargar_configuracion()["SECRET_KEY"]
+        assert primera != valor and len(primera) == 64
+        assert primera != segunda
+
+    def test_respeta_clave_robusta(self, monkeypatch):
+        clave = "a3f9" * 16
+        monkeypatch.setenv("SECRET_KEY", clave)
+        assert config.cargar_configuracion()["SECRET_KEY"] == clave

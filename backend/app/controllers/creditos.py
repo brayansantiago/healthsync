@@ -100,10 +100,18 @@ def transferir_creditos():
             abort(400, description="Las cuentas involucradas deben estar activas.")
 
         saldo_origen = Decimal(str(origen["saldo_creditos"])).quantize(Decimal("0.01"))
-        if saldo_origen < monto:
+        # Lo cobrado por consultas aún agendadas queda retenido para garantizar el reembolso.
+        retenido = consultar(
+            "SELECT COALESCE(SUM(costo_creditos), 0) AS retenido FROM consultas "
+            "WHERE profesional_id = %s AND estado = 'agendada'",
+            (origen["id"],),
+            uno=True,
+        )
+        disponible = saldo_origen - Decimal(str((retenido or {}).get("retenido") or 0)).quantize(Decimal("0.01"))
+        if disponible < monto:
             revertir()
             return jsonify(
-                error=f"Saldo insuficiente. Dispone de {saldo_origen} créditos."
+                error=f"Saldo insuficiente. Dispone de {max(disponible, Decimal('0.00'))} créditos transferibles."
             ), 400
 
         ejecutar(

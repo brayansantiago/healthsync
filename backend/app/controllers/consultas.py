@@ -356,6 +356,9 @@ def cancelar_consulta(id_consulta):
         if consulta["estado"] != "agendada":
             revertir()
             abort(409, description="Solo se pueden cancelar consultas en estado agendada.")
+        if consulta["fecha_hora"] <= datetime.now(timezone.utc).replace(tzinfo=None):
+            revertir()
+            abort(409, description="No se puede cancelar una consulta cuya hora ya pasó.")
 
         ids_ordenados = sorted([consulta["paciente_id"], consulta["profesional_id"]])
         cuentas = {

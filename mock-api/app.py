@@ -68,7 +68,7 @@ def puntos_de_datos():
         puntos.append(
             {
                 "header": {
-                    "id": str(uuid.UUID(int=azar.getrandbits(128))),
+                    "id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"{usuario}:{esquema}:{momento.isoformat()}")),
                     "creation_date_time": momento.isoformat(),
                     "schema_id": {"namespace": "omh", "name": esquema, "version": "simulado"},
                 },
