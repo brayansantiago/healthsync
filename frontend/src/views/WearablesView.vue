@@ -87,7 +87,7 @@ onMounted(cargarDatos);
       <h1 class="h3 mb-0">Dispositivos wearables y métricas Open mHealth</h1>
       <div class="d-flex align-items-center gap-2">
         <label class="small text-secondary" for="dias-sync">Días:</label>
-        <input id="dias-sync" v-model.number="diasSync" type="number" min="1" max="30" class="form-control form-control-sm" style="width: 75px" />
+        <input id="dias-sync" v-model.number="diasSync" type="number" min="1" max="30" class="form-control form-control-sm hs-w-75" />
         <button class="btn btn-dark btn-sm" @click="sincronizar" :disabled="sincronizando">
           {{ sincronizando ? "Sincronizando..." : "Sincronizar Open mHealth" }}
         </button>
@@ -160,7 +160,7 @@ onMounted(cargarDatos);
     <div class="card card-body">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h6 mb-0">Historial de métricas almacenadas</h2>
-        <select v-model="filtroEsquema" @change="cargarDatos" class="form-select form-select-sm" style="max-width: 240px">
+        <select v-model="filtroEsquema" @change="cargarDatos" class="form-select form-select-sm hs-w-240">
           <option value="">Todas las métricas</option>
           <option v-for="(titulo, clave) in etiquetas" :key="clave" :value="clave">{{ titulo }}</option>
         </select>

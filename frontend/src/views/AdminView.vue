@@ -56,7 +56,7 @@ onMounted(cargarSolicitudes);
   <div class="col-lg-11 mx-auto">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
       <h1 class="h3 mb-0">Panel de administración — Validación de profesionales</h1>
-      <select v-model="filtro" @change="cargarSolicitudes" class="form-select form-select-sm" style="max-width: 220px">
+      <select v-model="filtro" @change="cargarSolicitudes" class="form-select form-select-sm hs-w-220">
         <option value="pendiente">Pendientes</option>
         <option value="activo">Activos</option>
         <option value="rechazado">Rechazados</option>
@@ -103,8 +103,7 @@ onMounted(cargarSolicitudes);
               <img
                 :src="`/api/archivos/tarjeta/${s.id}`"
                 alt="Tarjeta profesional"
-                class="img-thumbnail"
-                style="max-height: 150px"
+                class="img-thumbnail hs-thumb-150"
               />
             </div>
             <div v-else class="small text-muted mb-3">Sin imagen de tarjeta profesional adjunta.</div>

@@ -6,6 +6,10 @@ COPY . .
 RUN npm run build
 
 FROM nginx:1.30-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=construccion /app/dist /usr/share/nginx/html
-EXPOSE 80
+RUN sed -i 's|pid .*;|pid /tmp/nginx.pid;|g' /etc/nginx/nginx.conf \
+    && sed -i '/^user /d' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /var/cache/nginx /var/log/nginx /etc/nginx/conf.d /usr/share/nginx/html
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx --from=construccion /app/dist /usr/share/nginx/html
+USER nginx
+EXPOSE 8080

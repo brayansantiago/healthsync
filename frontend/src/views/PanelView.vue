@@ -133,8 +133,7 @@ onMounted(cargarTodo);
                 <img
                   :src="`/api/archivos/tarjeta/${cuenta.id}`"
                   alt="Tarjeta profesional"
-                  class="img-thumbnail"
-                  style="max-height: 140px"
+                  class="img-thumbnail hs-thumb-140"
                 />
               </div>
             </template>
@@ -158,7 +157,7 @@ onMounted(cargarTodo);
           </div>
 
           <form class="d-flex gap-2 align-items-center mb-3" @submit.prevent="canjearPuntos">
-            <input v-model.number="mesesCanje" type="number" min="1" max="12" class="form-control" style="max-width: 90px" />
+            <input v-model.number="mesesCanje" type="number" min="1" max="12" class="form-control hs-w-90" />
             <button class="btn btn-outline-dark" :disabled="referidos.puntos_referido < referidos.puntos_por_mes_premium">
               Canjear mes(es) premium
             </button>
