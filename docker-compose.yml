@@ -4,10 +4,10 @@ services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD es obligatorio}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
       MYSQL_USER: ${MYSQL_USER:-healthsync_app}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-healthsync_app_pass_cambiar}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD es obligatorio}
     volumes:
       - db-datos:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -31,6 +31,10 @@ services:
 
   mock-api:
     build: ./mock-api
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      EXTERNAL_API_KEY: ${EXTERNAL_API_KEY:?EXTERNAL_API_KEY es obligatorio}
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
@@ -44,7 +48,7 @@ services:
     environment:
       DB_HOST: db
       DB_USER: ${MYSQL_USER:-healthsync_app}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-healthsync_app_pass_cambiar}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD es obligatorio}
       UPLOAD_DIR: /var/lib/healthsync/uploads
     volumes:
       - uploads-datos:/var/lib/healthsync/uploads
@@ -63,7 +67,7 @@ services:
     environment:
       DB_HOST: db
       DB_USER: ${MYSQL_USER:-healthsync_app}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-healthsync_app_pass_cambiar}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD es obligatorio}
       SMTP_HOST: mailpit
       UPLOAD_DIR: /var/lib/healthsync/uploads
     volumes:
@@ -89,9 +93,10 @@ services:
 
   worker-validador:
     build: ./worker
+    env_file: .env
     environment:
       BACKEND_URL: http://backend:8000
-      WORKER_TOKEN: ${WORKER_TOKEN}
+      WORKER_TOKEN: ${WORKER_TOKEN:?WORKER_TOKEN es obligatorio}
       WORKER_MODE: validador
       WORKER_INTERVAL_SECONDS: ${WORKER_VALIDATOR_INTERVAL_SECONDS:-60}
     depends_on:
@@ -103,9 +108,10 @@ services:
 
   worker-monitor:
     build: ./worker
+    env_file: .env
     environment:
       BACKEND_URL: http://backend:8000
-      WORKER_TOKEN: ${WORKER_TOKEN}
+      WORKER_TOKEN: ${WORKER_TOKEN:?WORKER_TOKEN es obligatorio}
       WORKER_MODE: monitor
       WORKER_INTERVAL_SECONDS: ${WORKER_MONITOR_INTERVAL_SECONDS:-1}
     depends_on:
@@ -118,10 +124,12 @@ services:
   web:
     build: ./frontend
     ports:
-      - "127.0.0.1:${WEB_PORT:-8081}:80"
+      - "127.0.0.1:${WEB_PORT:-8081}:8080"
     depends_on:
       backend:
         condition: service_healthy
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
