@@ -143,3 +143,21 @@ CREATE TABLE IF NOT EXISTS transferencias_credito (
     INDEX ix_trans_origen (origen_id, creado_en DESC),
     INDEX ix_trans_destino (destino_id, creado_en DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS sesiones_revocadas (
+    sid         VARCHAR(64)     PRIMARY KEY,
+    cuenta_id   BIGINT UNSIGNED NOT NULL,
+    expira_en   DATETIME        NOT NULL,
+    revocada_en TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sr_cuenta FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE,
+    INDEX ix_sr_expira (expira_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS rate_limit_intentos (
+    id        BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    clave     VARCHAR(255) NOT NULL,
+    creado_en DOUBLE       NOT NULL,
+    expira_en DOUBLE       NOT NULL,
+    INDEX ix_rl_clave_expira (clave, expira_en),
+    INDEX ix_rl_expira (expira_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

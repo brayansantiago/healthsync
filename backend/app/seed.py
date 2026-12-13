@@ -175,9 +175,29 @@ def sembrar_modulos_healthsync(cursor, ids_por_email: dict[str, int]) -> None:
         )
 
 
+def _obtener_secreto_obligatorio(nombre_var: str) -> str:
+    """Exige una credencial externa no vacía y robusta (sin contraseñas fijas en código)."""
+    valor = os.environ.get(nombre_var, "").strip()
+    if len(valor) < 12 or valor.lower().startswith(("cambiar", "placeholder")):
+        raise SystemExit(
+            f"[seed] Variable de entorno {nombre_var} ausente o insegura "
+            "(debe definirse externamente con al menos 12 caracteres y sin valores de ejemplo)."
+        )
+    return valor
+
+
 def main() -> int:
+    entorno = os.environ.get("APP_ENV", "production").strip().lower()
+    permitir_seed = os.environ.get("ALLOW_SEED", "false").strip().lower() == "true"
+    if entorno == "production" and not permitir_seed:
+        raise SystemExit(
+            "[seed] Ejecución automática de datos semilla deshabilitada en producción "
+            "(defina APP_ENV=development en entorno local o ALLOW_SEED=true de forma explícita)."
+        )
+
     caso = cargar_caso()
-    seed_password = os.environ.get("SEED_PASSWORD", "PruebaHealthSync2026!")
+    seed_password = _obtener_secreto_obligatorio("SEED_PASSWORD")
+    admin_password = _obtener_secreto_obligatorio("ADMIN_PASSWORD")
     upload_dir = Path(os.environ.get("UPLOAD_DIR", "/var/lib/healthsync/uploads")).resolve()
 
     conn = conectar()
@@ -192,7 +212,7 @@ def main() -> int:
             upload_dir,
             nombre="Administrador HealthSync",
             email=admin_email,
-            password=os.environ.get("ADMIN_PASSWORD", "AdminHealthSync2026!"),
+            password=admin_password,
             rol="admin",
             estado="activo",
             codigo_referido="HS-ADMIN001",
