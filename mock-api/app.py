@@ -7,11 +7,16 @@ Los datos son deterministas por usuario y métrica. Cerca del 5 % de las lectura
 deliberadamente fuera de rango para probar el sistema de alertas programadas.
 """
 import hashlib
+import hmac
+import os
 import random
 import uuid
 from datetime import datetime, timedelta, timezone
 
 from flask import Flask, jsonify, request
+
+if os.environ.get("APP_ENV", "development").strip().lower() == "production":
+    raise RuntimeError("mock-api no debe ejecutarse en entornos de producción.")
 
 app = Flask(__name__)
 
@@ -29,11 +34,17 @@ def error(codigo: int, mensaje: str):
 
 @app.before_request
 def exigir_llave():
+    if os.environ.get("APP_ENV", "development").strip().lower() == "production":
+        return error(403, "Simulador deshabilitado en producción.")
     if request.path == "/salud":
         return None
+    esperado = os.environ.get("EXTERNAL_API_KEY", "").strip()
     encabezado = request.headers.get("Authorization", "")
-    if not encabezado.startswith("Bearer ") or len(encabezado) <= len("Bearer "):
-        return error(401, "Falta el encabezado Authorization: Bearer <llave>.")
+    if not esperado or not encabezado.startswith("Bearer "):
+        return error(401, "Encabezado Authorization: Bearer <llave> inválido o ausente.")
+    recibido = encabezado[len("Bearer "):]
+    if not recibido or not hmac.compare_digest(esperado, recibido):
+        return error(401, "Token Bearer inválido.")
     return None
 
 

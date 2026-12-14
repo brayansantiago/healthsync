@@ -116,17 +116,33 @@ def _secret_key() -> str:
     return clave
 
 
+def _entorno_actual() -> str:
+    return os.environ.get("APP_ENV", "production").strip().lower() or "production"
+
+
+def _session_cookie_secure(entorno: str) -> bool:
+    """Activa Secure por defecto fuera de desarrollo/pruebas locales."""
+    valor = os.environ.get("SESSION_COOKIE_SECURE")
+    if valor is not None and valor.strip() != "":
+        return valor.strip().lower() == "true"
+    return entorno not in ("development", "local", "test")
+
+
 def cargar_configuracion() -> dict:
     caso = cargar_caso()
+    entorno = _entorno_actual()
     url_externa = os.environ.get("EXTERNAL_API_BASE_URL", "").strip() or caso["api_externa"]["url_simulador"]
     upload_dir = Path(os.environ.get("UPLOAD_DIR", "/var/lib/healthsync/uploads")).resolve()
     return {
+        "APP_ENV": entorno,
         "SECRET_KEY": _secret_key(),
         "SESSION_COOKIE_NAME": "hs_sesion",
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
-        "SESSION_COOKIE_SECURE": os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true",
+        "SESSION_COOKIE_SECURE": _session_cookie_secure(entorno),
         "PERMANENT_SESSION_LIFETIME": timedelta(hours=8),
+        "REQUIRE_SESSION_ID": True,
+        "RATE_LIMIT_BACKEND": os.environ.get("RATE_LIMIT_BACKEND", "db").strip().lower(),
         "MAX_CONTENT_LENGTH": 5 * 1024 * 1024,
         "CASO": caso,
         "DB": parametros_db(),

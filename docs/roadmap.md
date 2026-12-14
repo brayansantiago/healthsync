@@ -1,0 +1,30 @@
+# Roadmap
+
+- [X] **1. Revisar los informes de auditoría de seguridad.**
+  - [X] Analizar los informes técnico y ejecutivo elaborados por el otro equipo.
+  - [X] Identificar las vulnerabilidades reportadas, sus características, su criticidad y sus posibles implicaciones para la seguridad de la aplicación.
+- [X] **2. Evaluar y priorizar las vulnerabilidades identificadas.**
+  - [X] Clasificar los hallazgos según su nivel de criticidad e impacto potencial.
+  - [X] Establecer un orden de atención y justificar las prioridades definidas.
+- [X] **3. Elaborar el plan de remediación.**
+  - [X] Diseñar un plan que incluya las vulnerabilidades identificadas, las acciones correctivas propuestas, su prioridad, los responsables de implementación, las fechas estimadas y la justificación de cada intervención.
+- [X] **4. Implementar las acciones de remediación.**
+  - [X] Realizar las modificaciones necesarias en el código fuente de la aplicación para corregir las vulnerabilidades identificadas, dando prioridad a aquellas clasificadas como críticas y altas.
+  - [X] Conservar evidencias verificables de los cambios realizados, mediante registros de commits o comparaciones de versiones del código (`diff`).
+- [X] **5. Ejecutar los escaneos automatizados de seguridad.**
+  - [X] Utilizar al menos dos herramientas automatizadas que permitan realizar análisis estático y dinámico de la aplicación.
+  - [X] Documentar los resultados obtenidos y comparar los hallazgos anteriores y posteriores a las acciones de remediación.
+- [X] **6. Analizar los resultados de los escaneos.**
+  - [X] Identificar las vulnerabilidades corregidas, aquellas que permanecen pendientes y los posibles hallazgos adicionales.
+  - [X] Interpretar los resultados y determinar en qué medida las intervenciones realizadas contribuyeron a mejorar la seguridad de la aplicación.
+- [X] **7. Identificar los estándares y marcos de referencia aplicables.**
+  - [X] Revisar las normas y estándares abordados durante el curso y seleccionar al menos dos marcos de referencia pertinentes al contexto de negocio del proyecto, considerando, según corresponda, ISO/IEC 27001 y PCI DSS.
+- [X] **8. Elaborar y aplicar la lista de chequeo de cumplimiento.**
+  - [X] Identificar los requisitos y controles de seguridad asociados a los marcos seleccionados.
+  - [X] Construir una lista de chequeo o mapa de controles y evaluar sistemáticamente su implementación en la aplicación.
+- [X] **9. Determinar el nivel de cumplimiento.**
+  - [X] Registrar los resultados de la evaluación, identificar los controles implementados y aquellos que requieren mejoras.
+  - [X] Establecer el porcentaje de cumplimiento de los requisitos evaluados y sustentar los resultados con las evidencias correspondientes.
+- [X] **10. Consolidar el informe final.**
+  - [X] Organizar los resultados del plan de remediación, las modificaciones realizadas, los escaneos automatizados y la evaluación de cumplimiento normativo.
+  - [X] Incluir las evidencias y conclusiones que permitan valorar el estado de seguridad de la aplicación después de las intervenciones.

@@ -90,6 +90,9 @@ def conexion_falsa(monkeypatch):
 @pytest.fixture()
 def app(tmp_path):
     """Aplicación Flask configurada para pruebas (sin servicios externos reales)."""
+    os.environ["APP_ENV"] = "test"
+    os.environ["SESSION_COOKIE_SECURE"] = "false"
+    os.environ["RATE_LIMIT_BACKEND"] = "memory"
     os.environ["UPLOAD_DIR"] = str(tmp_path / "uploads")
     os.environ["EXTERNAL_API_BASE_URL"] = "http://mock-api.test"
     os.environ["EXTERNAL_API_KEY"] = "llave-prueba"
@@ -101,7 +104,15 @@ def app(tmp_path):
     aplicacion.config.update(TESTING=True, SECRET_KEY="clave-de-pruebas")
     yield aplicacion
 
-    for variable in ("UPLOAD_DIR", "EXTERNAL_API_BASE_URL", "EXTERNAL_API_KEY", "SMTP_HOST"):
+    for variable in (
+        "APP_ENV",
+        "SESSION_COOKIE_SECURE",
+        "RATE_LIMIT_BACKEND",
+        "UPLOAD_DIR",
+        "EXTERNAL_API_BASE_URL",
+        "EXTERNAL_API_KEY",
+        "SMTP_HOST",
+    ):
         os.environ.pop(variable, None)
 
 
@@ -118,13 +129,17 @@ def _autenticar(cliente, usuario):
     dentro de app.services.seguridad, por lo que el mock debe ir allí.
     El parche permanece activo hasta el final del test.
     """
-    parche = mock.patch("app.services.seguridad.consultar", return_value=usuario)
-    parche.start()
+    parche_consultar = mock.patch("app.services.seguridad.consultar", return_value=usuario)
+    parche_revocada = mock.patch("app.services.seguridad.sesion_esta_revocada", return_value=False)
+    parche_consultar.start()
+    parche_revocada.start()
     with cliente.session_transaction() as sesion:
         sesion["id_cuenta"] = usuario["id"]
+        sesion["sid"] = "sid-prueba"
         sesion["csrf_token"] = "t"
-    yield parche
-    parche.stop()
+    yield parche_consultar
+    parche_revocada.stop()
+    parche_consultar.stop()
 
 
 @pytest.fixture()

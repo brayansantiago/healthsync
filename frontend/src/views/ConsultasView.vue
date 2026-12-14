@@ -229,7 +229,7 @@ onMounted(() => {
           </div>
           <div class="mb-3">
             <label class="form-label small" for="a-estado">Estado</label>
-            <select id="a-estado" v-model="notasForm.estado" class="form-select" style="max-width: 220px">
+            <select id="a-estado" v-model="notasForm.estado" class="form-select hs-w-220">
               <option value="en_curso">En curso</option>
               <option value="completada">Completada</option>
             </select>

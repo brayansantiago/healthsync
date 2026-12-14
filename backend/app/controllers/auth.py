@@ -9,9 +9,11 @@ from ..services.archivos import guardar_tarjeta_upload
 from ..models.db import confirmar, consultar, ejecutar, revertir
 from ..services.seguridad import (
     asegurar_csrf_token,
+    generar_id_sesion,
     hash_password,
     ip_cliente,
     login_requerido,
+    revocar_sesion,
     usuario_actual,
     validar_politica_password,
     verificar_password,
@@ -166,7 +168,11 @@ def ingresar():
     email = str(datos.get("email", "")).strip().lower()
     password = str(datos.get("password", ""))
 
-    clave_rl = f"login:{ip_cliente()}:{email}"
+    ip = ip_cliente()
+    if not verificar_rate_limit(f"login-ip:{ip}", max_intentos=30, ventana_segundos=300):
+        return jsonify(error="Demasiados intentos de inicio de sesión. Espere unos minutos."), 429
+
+    clave_rl = f"login:{ip}:{email}"
     if not verificar_rate_limit(clave_rl, max_intentos=12, ventana_segundos=300):
         return jsonify(error="Demasiados intentos de inicio de sesión. Espere unos minutos."), 429
 
@@ -193,6 +199,7 @@ def ingresar():
     session.clear()
     session.permanent = True
     session["id_cuenta"] = cuenta["id"]
+    session["sid"] = generar_id_sesion()
     csrf_token = asegurar_csrf_token()
 
     return jsonify(usuario=serializar_cuenta(cuenta), csrf_token=csrf_token)
@@ -200,6 +207,10 @@ def ingresar():
 
 @bp.post("/salir")
 def salir():
+    sid = session.get("sid")
+    id_cuenta = session.get("id_cuenta")
+    if sid and id_cuenta:
+        revocar_sesion(sid, id_cuenta)
     session.clear()
     return jsonify(mensaje="Sesión cerrada correctamente.")
 

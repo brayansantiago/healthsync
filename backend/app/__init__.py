@@ -40,6 +40,8 @@ def create_app() -> Flask:
         respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
         respuesta.headers.setdefault("X-Frame-Options", "DENY")
         respuesta.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if request.is_secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https":
+            respuesta.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         if request.path.startswith("/api/"):
             respuesta.headers.setdefault("Cache-Control", "no-store")
 
