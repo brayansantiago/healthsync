@@ -1,0 +1,6 @@
+Análisis de vulnerabilidades: identificación, clasificación y priorización de los hallazgos contenidos en los informes de auditoría.
+Plan de remediación documentado: relación de vulnerabilidades, acciones correctivas, prioridades, responsables, fechas estimadas y justificación de las intervenciones.
+Implementación de remediaciones: descripción de las correcciones ejecutadas y evidencias de los cambios realizados en el código fuente, mediante commits o comparaciones de versiones (diff).
+Resultados de escaneos automatizados: reportes obtenidos mediante al menos dos herramientas de análisis estático y dinámico, incluyendo una comparación de resultados antes y después de las remediaciones.
+Evaluación de cumplimiento normativo: identificación de al menos dos marcos de referencia aplicables, lista de chequeo o mapa de controles, resultados de la evaluación y porcentaje de cumplimiento.
+Conclusiones: análisis de los resultados alcanzados, las mejoras implementadas, las vulnerabilidades pendientes y las oportunidades de fortalecimiento de la seguridad de la aplicación.
