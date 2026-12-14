@@ -70,6 +70,7 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD es obligatorio}
       SMTP_HOST: mailpit
       UPLOAD_DIR: /var/lib/healthsync/uploads
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
     volumes:
       - uploads-datos:/var/lib/healthsync/uploads
     depends_on:
@@ -123,8 +124,15 @@ services:
 
   web:
     build: ./frontend
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      WEB_HTTPS_PORT: ${WEB_HTTPS_PORT:-8443}
     ports:
       - "127.0.0.1:${WEB_PORT:-8081}:8080"
+      - "127.0.0.1:${WEB_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - tls-certs:/etc/nginx/certs
     depends_on:
       backend:
         condition: service_healthy
@@ -137,3 +145,4 @@ services:
 volumes:
   db-datos:
   uploads-datos:
+  tls-certs:
