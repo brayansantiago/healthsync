@@ -17,14 +17,14 @@
 - [X] **6. Analizar los resultados de los escaneos.**
   - [X] Identificar las vulnerabilidades corregidas, aquellas que permanecen pendientes y los posibles hallazgos adicionales.
   - [X] Interpretar los resultados y determinar en qué medida las intervenciones realizadas contribuyeron a mejorar la seguridad de la aplicación.
-- [ ] **7. Identificar los estándares y marcos de referencia aplicables.**
-  - [ ] Revisar las normas y estándares abordados durante el curso y seleccionar al menos dos marcos de referencia pertinentes al contexto de negocio del proyecto, considerando, según corresponda, ISO/IEC 27001 y PCI DSS.
-- [ ] **8. Elaborar y aplicar la lista de chequeo de cumplimiento.**
-  - [ ] Identificar los requisitos y controles de seguridad asociados a los marcos seleccionados.
-  - [ ] Construir una lista de chequeo o mapa de controles y evaluar sistemáticamente su implementación en la aplicación.
-- [ ] **9. Determinar el nivel de cumplimiento.**
-  - [ ] Registrar los resultados de la evaluación, identificar los controles implementados y aquellos que requieren mejoras.
-  - [ ] Establecer el porcentaje de cumplimiento de los requisitos evaluados y sustentar los resultados con las evidencias correspondientes.
+- [X] **7. Identificar los estándares y marcos de referencia aplicables.**
+  - [X] Revisar las normas y estándares abordados durante el curso y seleccionar al menos dos marcos de referencia pertinentes al contexto de negocio del proyecto, considerando, según corresponda, ISO/IEC 27001 y PCI DSS.
+- [X] **8. Elaborar y aplicar la lista de chequeo de cumplimiento.**
+  - [X] Identificar los requisitos y controles de seguridad asociados a los marcos seleccionados.
+  - [X] Construir una lista de chequeo o mapa de controles y evaluar sistemáticamente su implementación en la aplicación.
+- [X] **9. Determinar el nivel de cumplimiento.**
+  - [X] Registrar los resultados de la evaluación, identificar los controles implementados y aquellos que requieren mejoras.
+  - [X] Establecer el porcentaje de cumplimiento de los requisitos evaluados y sustentar los resultados con las evidencias correspondientes.
 - [ ] **10. Consolidar el informe final.**
   - [ ] Organizar los resultados del plan de remediación, las modificaciones realizadas, los escaneos automatizados y la evaluación de cumplimiento normativo.
   - [ ] Incluir las evidencias y conclusiones que permitan valorar el estado de seguridad de la aplicación después de las intervenciones.
