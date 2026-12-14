@@ -25,6 +25,6 @@
 - [X] **9. Determinar el nivel de cumplimiento.**
   - [X] Registrar los resultados de la evaluación, identificar los controles implementados y aquellos que requieren mejoras.
   - [X] Establecer el porcentaje de cumplimiento de los requisitos evaluados y sustentar los resultados con las evidencias correspondientes.
-- [ ] **10. Consolidar el informe final.**
-  - [ ] Organizar los resultados del plan de remediación, las modificaciones realizadas, los escaneos automatizados y la evaluación de cumplimiento normativo.
-  - [ ] Incluir las evidencias y conclusiones que permitan valorar el estado de seguridad de la aplicación después de las intervenciones.
+- [X] **10. Consolidar el informe final.**
+  - [X] Organizar los resultados del plan de remediación, las modificaciones realizadas, los escaneos automatizados y la evaluación de cumplimiento normativo.
+  - [X] Incluir las evidencias y conclusiones que permitan valorar el estado de seguridad de la aplicación después de las intervenciones.
